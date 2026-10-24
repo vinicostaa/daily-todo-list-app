@@ -84,6 +84,30 @@ app.delete('/api/activities/:id', (req, res) => {
   res.status(204).send();
 });
 
+// Delete all activities for a specific day of week
+app.delete('/api/activities/day/:dayOfWeek', (req, res) => {
+  const dayOfWeek = Number(req.params.dayOfWeek);
+  
+  if (isNaN(dayOfWeek) || dayOfWeek < 0 || dayOfWeek > 6) {
+    return res.status(400).json({ error: 'Invalid dayOfWeek' });
+  }
+  
+  const data = db.getAll();
+  const toDeleteIds = data.activities
+    .filter(a => a.dayOfWeek === dayOfWeek)
+    .map(a => a.id);
+  
+  if (toDeleteIds.length === 0) {
+    return res.status(204).send();
+  }
+  
+  data.activities = data.activities.filter(a => a.dayOfWeek !== dayOfWeek);
+  data.completions = data.completions.filter(c => !toDeleteIds.includes(c.activityId));
+  
+  db.save(data);
+  res.status(204).send();
+});
+
 // Get completions for a specific week
 app.get('/api/completions/:weekStartDate', (req, res) => {
   const { weekStartDate } = req.params;
@@ -136,6 +160,10 @@ app.get('/api/all', (req, res) => {
   res.json(data);
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+if (require.main === module && process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+export { app };

@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { DataStore } from './types';
 
-const DATA_FILE = path.join(__dirname, '../data/db.json');
+const DATA_FILE = process.env.DB_FILE || path.join(__dirname, '../data/db.json');
 
 const defaultData: DataStore = {
   activities: [],

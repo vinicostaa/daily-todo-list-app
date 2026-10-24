@@ -74,6 +74,15 @@ function App() {
     }
   };
 
+  const handleDeleteAllForDay = async (dayOfWeek) => {
+    try {
+      await api.deleteActivitiesByDay(dayOfWeek);
+      fetchData();
+    } catch (error) {
+      console.error('Error deleting activities for day:', error);
+    }
+  };
+
   const handleSaveActivity = async (formData) => {
     try {
       if (editingActivity) {
@@ -151,6 +160,7 @@ function App() {
             onToggleCompletion={handleToggleCompletion}
             onEditActivity={handleEditActivity}
             onDeleteActivity={handleDeleteActivity}
+            onDeleteAllForDay={handleDeleteAllForDay}
           />
         )}
         
