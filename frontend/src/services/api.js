@@ -8,6 +8,7 @@ export const api = {
   createActivity: (activity) => axios.post(`${API_BASE_URL}/activities`, activity),
   updateActivity: (id, activity) => axios.put(`${API_BASE_URL}/activities/${id}`, activity),
   deleteActivity: (id) => axios.delete(`${API_BASE_URL}/activities/${id}`),
+  deleteActivitiesByDay: (dayOfWeek) => axios.delete(`${API_BASE_URL}/activities/day/${dayOfWeek}`),
   
   // Completions
   getCompletions: (weekStartDate) => axios.get(`${API_BASE_URL}/completions/${weekStartDate}`),

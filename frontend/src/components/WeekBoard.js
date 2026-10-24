@@ -12,10 +12,10 @@ import {
   Box,
   Stack
 } from '@mui/material';
-import { Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Edit as EditIcon, Delete as DeleteIcon, DeleteSweep as DeleteSweepIcon } from '@mui/icons-material';
 import { getWeekDays, formatDisplayDate } from '../utils/dateUtils';
 
-const WeekBoard = ({ weekStartDate, activities, completions, onToggleCompletion, onEditActivity, onDeleteActivity }) => {
+const WeekBoard = ({ weekStartDate, activities, completions, onToggleCompletion, onEditActivity, onDeleteActivity, onDeleteAllForDay }) => {
   const weekDays = getWeekDays(weekStartDate);
   
   const getActivitiesForDay = (dayOfWeek) => {
@@ -25,6 +25,14 @@ const WeekBoard = ({ weekStartDate, activities, completions, onToggleCompletion,
   const isCompleted = (activityId) => {
     const completion = completions.find(c => c.activityId === activityId);
     return completion ? completion.completed : false;
+  };
+  
+  const handleDeleteAllForDay = (day) => {
+    const dayActivities = getActivitiesForDay(day.dayOfWeek);
+    if (dayActivities.length === 0) return;
+    if (window.confirm(`Delete all activities for ${day.name}?`)) {
+      onDeleteAllForDay && onDeleteAllForDay(day.dayOfWeek);
+    }
   };
   
   return (
@@ -37,6 +45,17 @@ const WeekBoard = ({ weekStartDate, activities, completions, onToggleCompletion,
               <CardHeader
                 title={day.name}
                 subheader={formatDisplayDate(day.date)}
+                action={
+                  dayActivities.length > 0 ? (
+                    <IconButton
+                      size="small"
+                      onClick={() => handleDeleteAllForDay(day)}
+                      title="Delete all activities for this day"
+                    >
+                      <DeleteSweepIcon fontSize="small" />
+                    </IconButton>
+                  ) : null
+                }
                 sx={{ pb: 1 }}
               />
               <CardContent sx={{ pt: 0 }}>
